@@ -496,13 +496,13 @@ class LiveSessionManager(
     private fun sendSetupMessage(ws: WebSocket) {
         val setupMsg = buildJsonObject {
             putJsonObject("setup") {
-                put("model", "models/gemini-2.0-flash-exp")
+                put("model", "models/gemini-2.5-flash-native-audio-latest")
                 putJsonObject("generationConfig") {
                     putJsonArray("responseModalities") { add("AUDIO") }
                     putJsonObject("speechConfig") {
                         putJsonObject("voiceConfig") {
                             putJsonObject("prebuiltVoiceConfig") {
-                                put("voiceName", "Puck")
+                                put("voiceName", "Aoede")
                             }
                         }
                     }
