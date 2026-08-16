@@ -1,5 +1,18 @@
 package com.example.tools
 
+import android.Manifest
+import android.provider.AlarmClock
+import android.provider.CalendarContract
+import android.app.SearchManager
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
+import java.net.URL
+import java.net.HttpURLConnection
+import java.io.InputStreamReader
+import java.io.BufferedReader
+import android.annotation.SuppressLint
+
+
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -456,6 +469,112 @@ class ToolExecutionEngine(private val context: Context) {
             return "The device has \${phoneAccounts.size} active calling SIM cards."
         } catch (e: Exception) {
             return "Error determining SIM cards: \${e.message}. Proceed assuming 1 SIM."
+        }
+    }
+
+
+    private fun setAlarm(hour: Int, minute: Int, message: String): String {
+        return try {
+            val intent = Intent(AlarmClock.ACTION_SET_ALARM).apply {
+                putExtra(AlarmClock.EXTRA_HOUR, hour)
+                putExtra(AlarmClock.EXTRA_MINUTES, minute)
+                putExtra(AlarmClock.EXTRA_MESSAGE, message)
+                putExtra(AlarmClock.EXTRA_SKIP_UI, true)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+            "Alarm set successfully for $hour:$minute with message: $message"
+        } catch (e: Exception) {
+            "Failed to set alarm: ${e.message}"
+        }
+    }
+
+    private fun setTimer(lengthSeconds: Int, message: String): String {
+        return try {
+            val intent = Intent(AlarmClock.ACTION_SET_TIMER).apply {
+                putExtra(AlarmClock.EXTRA_LENGTH, lengthSeconds)
+                putExtra(AlarmClock.EXTRA_MESSAGE, message)
+                putExtra(AlarmClock.EXTRA_SKIP_UI, true)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+            "Timer set successfully for $lengthSeconds seconds."
+        } catch (e: Exception) {
+            "Failed to set timer: ${e.message}"
+        }
+    }
+
+    private fun searchWeb(query: String): String {
+        return try {
+            val intent = Intent(Intent.ACTION_WEB_SEARCH).apply {
+                putExtra(SearchManager.QUERY, query)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+            "Web search opened for query: $query"
+        } catch (e: Exception) {
+            "Failed to perform web search: ${e.message}"
+        }
+    }
+
+    private fun getWeather(location: String): String {
+        return try {
+            val encodedLocation = android.net.Uri.encode(location)
+            val url = URL("https://wttr.in/$encodedLocation?format=%l:+%C+%t,+Wind+%w")
+            val connection = url.openConnection() as HttpURLConnection
+            connection.requestMethod = "GET"
+            connection.connectTimeout = 5000
+            connection.readTimeout = 5000
+            if (connection.responseCode == 200) {
+                val reader = BufferedReader(InputStreamReader(connection.inputStream))
+                val response = reader.readText()
+                reader.close()
+                "Weather info: $response"
+            } else {
+                "Failed to fetch weather. HTTP Code: ${connection.responseCode}"
+            }
+        } catch (e: Exception) {
+            "Failed to fetch weather: ${e.message}"
+        }
+    }
+
+    @SuppressLint("Range")
+    private fun getTodayCalendarEvents(): String {
+        return try {
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED) {
+                return "Calendar permission denied. Ask the user to enable Calendar permissions in Android Settings."
+            }
+            val projection = arrayOf(CalendarContract.Events.TITLE, CalendarContract.Events.DTSTART)
+            val now = System.currentTimeMillis()
+            val endOfDay = now + android.text.format.DateUtils.DAY_IN_MILLIS
+            val selection = "${CalendarContract.Events.DTSTART} >= ? AND ${CalendarContract.Events.DTSTART} <= ?"
+            val selectionArgs = arrayOf(now.toString(), endOfDay.toString())
+            
+            val cursor = context.contentResolver.query(
+                CalendarContract.Events.CONTENT_URI,
+                projection,
+                selection,
+                selectionArgs,
+                "${CalendarContract.Events.DTSTART} ASC"
+            )
+            
+            if (cursor == null || cursor.count == 0) {
+                cursor?.close()
+                return "No calendar events found for today."
+            }
+            
+            val sb = java.lang.StringBuilder()
+            sb.append("Today's Events:\n")
+            while (cursor.moveToNext()) {
+                val title = cursor.getString(0)
+                val time = cursor.getLong(1)
+                val dateString = java.text.SimpleDateFormat("hh:mm a", java.util.Locale.getDefault()).format(java.util.Date(time))
+                sb.append("- $title at $dateString\n")
+            }
+            cursor.close()
+            sb.toString()
+        } catch (e: Exception) {
+            "Failed to read calendar: ${e.message}"
         }
     }
 }
