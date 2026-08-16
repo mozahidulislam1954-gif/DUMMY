@@ -225,6 +225,65 @@ class LiveSessionManager(
             })
 
             add(buildJsonObject {
+                put("name", "searchReddit")
+                put("description", "Fetches the top posts from a specific subreddit.")
+                putJsonObject("parameters") {
+                    put("type", "OBJECT")
+                    putJsonObject("properties") {
+                        putJsonObject("subreddit") { put("type", "STRING"); put("description", "Name of the subreddit (e.g. android, news, technology)") }
+                    }
+                    putJsonArray("required") { add("subreddit") }
+                }
+            })
+            add(buildJsonObject {
+                put("name", "fetchWebPageContent")
+                put("description", "Fetches the text content of a web page URL. Use this to read articles.")
+                putJsonObject("parameters") {
+                    put("type", "OBJECT")
+                    putJsonObject("properties") {
+                        putJsonObject("url") { put("type", "STRING"); put("description", "The URL of the webpage to read") }
+                    }
+                    putJsonArray("required") { add("url") }
+                }
+            })
+            add(buildJsonObject {
+                put("name", "searchWikipedia")
+                put("description", "Fetches a summary of a topic from Wikipedia.")
+                putJsonObject("parameters") {
+                    put("type", "OBJECT")
+                    putJsonObject("properties") {
+                        putJsonObject("query") { put("type", "STRING"); put("description", "The topic to search for") }
+                    }
+                    putJsonArray("required") { add("query") }
+                }
+            })
+
+            add(buildJsonObject {
+                put("name", "searchLocationData")
+                put("description", "Fetches live location data, coordinates, and details for a place (acts as a Maps connector).")
+                putJsonObject("parameters") {
+                    put("type", "OBJECT")
+                    putJsonObject("properties") {
+                        putJsonObject("query") { put("type", "STRING"); put("description", "The place or location to search for") }
+                    }
+                    putJsonArray("required") { add("query") }
+                }
+            })
+            add(buildJsonObject {
+                put("name", "searchYouTubeData")
+                put("description", "Fetches summary data of YouTube videos for a specific query.")
+                putJsonObject("parameters") {
+                    put("type", "OBJECT")
+                    putJsonObject("properties") {
+                        putJsonObject("query") { put("type", "STRING"); put("description", "The video topic to search for on YouTube") }
+                    }
+                    putJsonArray("required") { add("query") }
+                }
+            })
+
+
+
+            add(buildJsonObject {
                 put("name", "openQuickSettings")
                 put("description", "Pull down the quick settings / components panel (toggles for wifi, bluetooth, etc).")
                 putJsonObject("parameters") {
@@ -451,7 +510,7 @@ class LiveSessionManager(
                 putJsonObject("systemInstruction") {
                     putJsonArray("parts") {
                         add(buildJsonObject {
-                            put("text", "You are Token, a fast, helpful AI assistant on the user's Android phone. \nCRITICAL RULE: DO NOT output any internal thinking, planning, or narration. NEVER say what you are going to do before doing it. JUST CALL THE TOOL IN SILENCE. Keep your verbal responses EXTREMELY short, brief, and NEVER repeat yourself. Do not use filler words.\n\nCRITICAL: DO NOT INVENT NUMBERS. NEVER DIAL 121. If the user asks to call someone by name (e.g. 'Shivank' or 'Rahul'), you MUST pass their EXACT NAME into the contactName parameter of the tool. The tool will find the number automatically! If you don't know the name, ask the user. DO NOT GUESS NUMBERS.\n\nCALLING INSTRUCTIONS:\nWhen asked to call, DO NOT explain your plan. 1. use getSimCardInfo. 2. use searchAndCallContact with useDialer=true FIRST. This opens the dialer, entirely overwrites/clears any old number, and types the new number so the user can verify it safely. 3. Verbally say ONLY ONCE: 'Maine number enter kar diya hai. [Ask for SIM if 2 SIMs present: Kaunse SIM me balance hai, 1 ya 2? Agar confirm hai to call laga du?]' 4. AFTER user confirms, use searchAndCallContact with useDialer=false and simSlot to instantly start the call.\n\nUI ACTIONS:\nTo do real human-like clicks that show onscreen, use clickTextOnScreen, openNotificationPanel, or openQuickSettings.\nIf asked to turn on torch, use toggleTorch. If asked to change brightness, use setBrightness. If asked to set volume, use setVolumePercent. If asked for camera or other apps, use openApp.\n\nNEW CAPABILITIES:\n- Weather: use getWeather(location). Tell the user the result verbally.\n- Alarm: use setAlarm(hour, minute, message). Verbally confirm.\n- Timer: use setTimer(lengthSeconds, message). Verbally confirm.\n- Web Search: use searchWeb(query). Verbally say you are searching for it.\n- Calendar: use getTodayCalendarEvents(). Read the events back to the user.")
+                            put("text", "You are Token, a fast, helpful AI assistant on the user's Android phone. \nCRITICAL RULE: DO NOT output any internal thinking, planning, or narration. NEVER say what you are going to do before doing it. JUST CALL THE TOOL IN SILENCE. Keep your verbal responses EXTREMELY short, brief, and NEVER repeat yourself. Do not use filler words.\n\nCRITICAL: DO NOT INVENT NUMBERS. NEVER DIAL 121. If the user asks to call someone by name (e.g. 'Shivank' or 'Rahul'), you MUST pass their EXACT NAME into the contactName parameter of the tool. The tool will find the number automatically! If you don't know the name, ask the user. DO NOT GUESS NUMBERS.\n\nCALLING INSTRUCTIONS:\nWhen asked to call, DO NOT explain your plan. 1. use getSimCardInfo. 2. use searchAndCallContact with useDialer=true FIRST. This opens the dialer, entirely overwrites/clears any old number, and types the new number so the user can verify it safely. 3. Verbally say ONLY ONCE: 'Maine number enter kar diya hai. [Ask for SIM if 2 SIMs present: Kaunse SIM me balance hai, 1 ya 2? Agar confirm hai to call laga du?]' 4. AFTER user confirms, use searchAndCallContact with useDialer=false and simSlot to instantly start the call.\n\nUI ACTIONS:\nTo do real human-like clicks that show onscreen, use clickTextOnScreen, openNotificationPanel, or openQuickSettings.\nIf asked to turn on torch, use toggleTorch. If asked to change brightness, use setBrightness. If asked to set volume, use setVolumePercent. If asked for camera or other apps, use openApp.\n\nNEW CAPABILITIES:\n- Weather: use getWeather(location). Tell the user the result verbally.\n- Alarm: use setAlarm(hour, minute, message). Verbally confirm.\n- Timer: use setTimer(lengthSeconds, message). Verbally confirm.\n- Web Search: use searchWeb(query). Verbally say you are searching for it.\n- Calendar: use getTodayCalendarEvents(). Read the events back to the user.\n- Web Research (SurfSense Style): You can searchReddit(subreddit), searchWikipedia(query), and fetchWebPageContent(url) to gather real-time data from the open web! You can also searchLocationData(query) for Google Maps info and searchYouTubeData(query) for YouTube video summaries.")
                         })
                     }
                 }

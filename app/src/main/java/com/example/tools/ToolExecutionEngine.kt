@@ -91,7 +91,21 @@ class ToolExecutionEngine(private val context: Context) {
                     val query = args["query"]?.jsonPrimitive?.content ?: return@withContext "Error: Missing query"
                     playMedia(query)
                 }
+
+                "setAlarm" -> { val h = args["hour"]?.jsonPrimitive?.content?.toIntOrNull() ?: 0; val m = args["minute"]?.jsonPrimitive?.content?.toIntOrNull() ?: 0; val msg = args["message"]?.jsonPrimitive?.content ?: "Alarm"; setAlarm(h, m, msg) }
+                "setTimer" -> { val l = args["lengthSeconds"]?.jsonPrimitive?.content?.toIntOrNull() ?: 60; val msg = args["message"]?.jsonPrimitive?.content ?: "Timer"; setTimer(l, msg) }
+                "searchWeb" -> { val q = args["query"]?.jsonPrimitive?.content ?: ""; searchWeb(q) }
+                "getWeather" -> { val loc = args["location"]?.jsonPrimitive?.content ?: ""; getWeather(loc) }
+                "getTodayCalendarEvents" -> { getTodayCalendarEvents() }
+                "searchReddit" -> { val sub = args["subreddit"]?.jsonPrimitive?.content ?: "all"; searchReddit(sub) }
+                "fetchWebPageContent" -> { val url = args["url"]?.jsonPrimitive?.content ?: ""; fetchWebPageContent(url) }
+                "searchWikipedia" -> { val query = args["query"]?.jsonPrimitive?.content ?: ""; searchWikipedia(query) }
+
+                "searchLocationData" -> { val q = args["query"]?.jsonPrimitive?.content ?: ""; searchLocationData(q) }
+                "searchYouTubeData" -> { val q = args["query"]?.jsonPrimitive?.content ?: ""; searchYouTubeData(q) }
+
                 else -> "Error: Tool $name not found."
+
             }
         } catch (e: Exception) {
             "Error executing $name: ${e.message}"
@@ -577,4 +591,150 @@ class ToolExecutionEngine(private val context: Context) {
             "Failed to read calendar: ${e.message}"
         }
     }
+
+    private fun searchReddit(subreddit: String): String {
+        return try {
+            val url = URL("https://www.reddit.com/r/$subreddit/hot.json?limit=5")
+            val connection = url.openConnection() as HttpURLConnection
+            connection.setRequestProperty("User-Agent", "TokenAssistant/1.0")
+            connection.requestMethod = "GET"
+            connection.connectTimeout = 5000
+            connection.readTimeout = 5000
+            if (connection.responseCode == 200) {
+                val reader = BufferedReader(InputStreamReader(connection.inputStream))
+                val response = reader.readText()
+                reader.close()
+                // Simple parsing to extract titles
+                val titles = mutableListOf<String>()
+                val regex = "\"title\": \"(.*?)\"".toRegex()
+                regex.findAll(response).take(5).forEach { match ->
+                    titles.add(match.groupValues[1])
+                }
+                if (titles.isEmpty()) "No posts found or failed to parse." else "Top posts in r/$subreddit:\n" + titles.joinToString("\n- ")
+            } else {
+                "Failed to fetch Reddit. HTTP Code: ${connection.responseCode}"
+            }
+        } catch (e: Exception) {
+            "Failed to search Reddit: ${e.message}"
+        }
+    }
+
+    private fun fetchWebPageContent(urlString: String): String {
+        return try {
+            val url = URL(urlString)
+            val connection = url.openConnection() as HttpURLConnection
+            connection.setRequestProperty("User-Agent", "TokenAssistant/1.0")
+            connection.requestMethod = "GET"
+            connection.connectTimeout = 5000
+            connection.readTimeout = 5000
+            if (connection.responseCode == 200) {
+                val reader = BufferedReader(InputStreamReader(connection.inputStream))
+                var response = reader.readText()
+                reader.close()
+                // Extremely basic HTML strip to just give the agent some text
+                response = response.replace("<[^>]*>".toRegex(), " ")
+                response = response.replace("\\s+".toRegex(), " ")
+                if (response.length > 2000) response.substring(0, 2000) + "...(truncated)" else response
+            } else {
+                "Failed to fetch page. HTTP Code: ${connection.responseCode}"
+            }
+        } catch (e: Exception) {
+            "Failed to fetch page: ${e.message}"
+        }
+    }
+
+    private fun searchWikipedia(query: String): String {
+        return try {
+            val encodedQuery = android.net.Uri.encode(query)
+            val url = URL("https://en.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&exintro=1&explaintext=1&titles=$encodedQuery")
+            val connection = url.openConnection() as HttpURLConnection
+            connection.setRequestProperty("User-Agent", "TokenAssistant/1.0")
+            connection.requestMethod = "GET"
+            connection.connectTimeout = 5000
+            connection.readTimeout = 5000
+            if (connection.responseCode == 200) {
+                val reader = BufferedReader(InputStreamReader(connection.inputStream))
+                val response = reader.readText()
+                reader.close()
+                val extractRegex = "\"extract\":\"(.*?)\"".toRegex()
+                val match = extractRegex.find(response)
+                if (match != null) {
+                    val extract = match.groupValues[1].replace("\\n", " ")
+                    "Wikipedia Summary: $extract"
+                } else {
+                    "No Wikipedia article found for $query."
+                }
+            } else {
+                "Failed to fetch Wikipedia. HTTP Code: ${connection.responseCode}"
+            }
+        } catch (e: Exception) {
+            "Failed to search Wikipedia: ${e.message}"
+        }
+    }
+
+    private fun searchLocationData(query: String): String {
+        return try {
+            val encodedQuery = android.net.Uri.encode(query)
+            val url = URL("https://nominatim.openstreetmap.org/search?q=$encodedQuery&format=json&limit=3")
+            val connection = url.openConnection() as HttpURLConnection
+            connection.setRequestProperty("User-Agent", "TokenAssistant/1.0")
+            connection.requestMethod = "GET"
+            connection.connectTimeout = 5000
+            connection.readTimeout = 5000
+            if (connection.responseCode == 200) {
+                val reader = BufferedReader(InputStreamReader(connection.inputStream))
+                val response = reader.readText()
+                reader.close()
+                val results = mutableListOf<String>()
+                val displayRegex = "\"display_name\":\"(.*?)\"".toRegex()
+                val latRegex = "\"lat\":\"(.*?)\"".toRegex()
+                val lonRegex = "\"lon\":\"(.*?)\"".toRegex()
+                
+                val displays = displayRegex.findAll(response).toList()
+                val lats = latRegex.findAll(response).toList()
+                val lons = lonRegex.findAll(response).toList()
+                
+                for (i in displays.indices) {
+                    if (i < 3 && i < lats.size && i < lons.size) {
+                        results.add("${displays[i].groupValues[1]} (Lat: ${lats[i].groupValues[1]}, Lon: ${lons[i].groupValues[1]})")
+                    }
+                }
+                if (results.isEmpty()) "No location data found for $query." else "Google Maps Data:\n" + results.joinToString("\n")
+            } else {
+                "Failed to fetch location. HTTP Code: ${connection.responseCode}"
+            }
+        } catch (e: Exception) {
+            "Failed to search location: ${e.message}"
+        }
+    }
+
+    private fun searchYouTubeData(query: String): String {
+        return try {
+            val encodedQuery = android.net.Uri.encode(query)
+            val url = URL("https://html.duckduckgo.com/html/?q=site:youtube.com+$encodedQuery")
+            val connection = url.openConnection() as HttpURLConnection
+            connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)")
+            connection.requestMethod = "GET"
+            connection.connectTimeout = 5000
+            connection.readTimeout = 5000
+            if (connection.responseCode == 200) {
+                val reader = BufferedReader(InputStreamReader(connection.inputStream))
+                val response = reader.readText()
+                reader.close()
+                
+                val results = mutableListOf<String>()
+                val snippetRegex = "class=\"result__snippet[^\"]*\">(.*?)</a>".toRegex()
+                snippetRegex.findAll(response).take(3).forEach { match ->
+                    val text = match.groupValues[1].replace("<[^>]*>".toRegex(), "").replace("\n", " ").trim()
+                    results.add(text)
+                }
+                if (results.isEmpty()) "No YouTube video summaries found." else "YouTube Video Data:\n" + results.joinToString("\n- ")
+            } else {
+                "Failed to search YouTube. HTTP Code: ${connection.responseCode}"
+            }
+        } catch (e: Exception) {
+            "Failed to search YouTube: ${e.message}"
+        }
+    }
+
 }
