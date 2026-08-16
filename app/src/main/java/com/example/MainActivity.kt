@@ -27,16 +27,16 @@ class MainActivity : ComponentActivity() {
     ) { permissions ->
         val allGranted = permissions.entries.all { it.value }
         if (allGranted) {
-           Log.i("ZoyaDiagnostic", "All permissions granted.")
+           Log.i("TokenDiagnostic", "All permissions granted.")
         } else {
-           Log.e("ZoyaDiagnostic", "Some permissions denied.")
+           Log.e("TokenDiagnostic", "Some permissions denied.")
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         
-        Log.i("ZoyaDiagnostic", "MainActivity onCreate started")
+        Log.i("TokenDiagnostic", "MainActivity onCreate started")
         
         checkPermissions()
         startDiagnosticLogging()
@@ -58,9 +58,9 @@ class MainActivity : ComponentActivity() {
             while(true) {
                 val service = ZoyaForegroundService.activeService
                 if (service != null) {
-                    Log.d("ZoyaDiagnostic", "STATUS REPORT: Service Running=${service != null}, State=${com.example.ZoyaForegroundService.currentState.name}")
+                    Log.d("TokenDiagnostic", "STATUS REPORT: Service Running=${service != null}, State=${com.example.ZoyaForegroundService.currentState.name}")
                 } else {
-                    Log.d("ZoyaDiagnostic", "STATUS REPORT: Service Not Running")
+                    Log.d("TokenDiagnostic", "STATUS REPORT: Service Not Running")
                 }
                 delay(3000)
             }

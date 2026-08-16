@@ -82,7 +82,7 @@ class ZoyaForegroundService : Service() {
                         audioTrack?.play()
                     }
                 } catch (e: Exception) {
-                    Log.e("ZoyaDiagnostic", "Error flushing track on interrupt", e)
+                    Log.e("TokenDiagnostic", "Error flushing track on interrupt", e)
                 }
             }
             
@@ -115,7 +115,7 @@ class ZoyaForegroundService : Service() {
             startMicrophoneLoop()
             liveSessionManager.startSession()
         } catch (e: Exception) {
-            Log.e("ZoyaService", "Error in onCreate", e)
+            Log.e("TokenService", "Error in onCreate", e)
         }
     }
 
@@ -135,7 +135,7 @@ class ZoyaForegroundService : Service() {
                         audioTrack?.write(data, 0, data.size)
                     }
                 } catch (e: Exception) {
-                    Log.e("ZoyaDiagnostic", "Playback loop error", e)
+                    Log.e("TokenDiagnostic", "Playback loop error", e)
                 }
             }
         }
@@ -167,7 +167,7 @@ class ZoyaForegroundService : Service() {
             audioTrack?.play()
             startAudioPlaybackLoop()
         } catch (e: Exception) {
-            Log.e("ZoyaService", "Error initializing AudioTrack", e)
+            Log.e("TokenService", "Error initializing AudioTrack", e)
         }
     }
 
@@ -175,13 +175,13 @@ class ZoyaForegroundService : Service() {
         try {
             audioOutputQueue.offer(data)
         } catch (e: Exception) {
-            Log.e("ZoyaDiagnostic", "Error queueing audio", e)
+            Log.e("TokenDiagnostic", "Error queueing audio", e)
         }
     }
 
     private fun startMicrophoneLoop() {
         if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            Log.e("ZoyaDiagnostic", "Missing RECORD_AUDIO permission")
+            Log.e("TokenDiagnostic", "Missing RECORD_AUDIO permission")
             return
         }
 
@@ -189,10 +189,10 @@ class ZoyaForegroundService : Service() {
             val minBuf = AudioRecord.getMinBufferSize(sampleRate, channelConfig, audioFormat)
             val finalBuf = if (minBuf > 0) minBuf * 4 else 8192
             
-            Log.i("ZoyaDiagnostic", "Starting microphone recording. bufSize=$finalBuf")
+            Log.i("TokenDiagnostic", "Starting microphone recording. bufSize=$finalBuf")
 
             val ctx = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                createAttributionContext("zoya_audio")
+                createAttributionContext("token_audio")
             } else {
                 this
             }
@@ -212,7 +212,7 @@ class ZoyaForegroundService : Service() {
 
 
             if (audioRecord?.state != AudioRecord.STATE_INITIALIZED) {
-                Log.e("ZoyaDiagnostic", "AudioRecord initialization failed!")
+                Log.e("TokenDiagnostic", "AudioRecord initialization failed!")
                 return
             }
 
@@ -230,22 +230,22 @@ class ZoyaForegroundService : Service() {
                         val readResult = audioRecord?.read(audioBuffer, 0, chunkSize) ?: 0
                         if (readResult > 0) {
                             if (readCount % 50 == 0) {
-                                Log.v("ZoyaDiagnostic", "Microphone read loop active. readResult=$readResult")
+                                Log.v("TokenDiagnostic", "Microphone read loop active. readResult=$readResult")
                             }
                             readCount++
                             processAudio(audioBuffer, readResult)
                         } else {
-                            Log.e("ZoyaDiagnostic", "Microphone read failed or empty: $readResult")
+                            Log.e("TokenDiagnostic", "Microphone read failed or empty: $readResult")
                         }
                     } catch (e: Exception) {
-                        Log.e("ZoyaDiagnostic", "Error reading audio", e)
+                        Log.e("TokenDiagnostic", "Error reading audio", e)
                     }
                     // No delay needed here as audioRecord?.read is blocking
                 }
-                Log.i("ZoyaDiagnostic", "Microphone loop stopped.")
+                Log.i("TokenDiagnostic", "Microphone loop stopped.")
             }
         } catch (e: Exception) {
-            Log.e("ZoyaDiagnostic", "Error starting microphone", e)
+            Log.e("TokenDiagnostic", "Error starting microphone", e)
         }
     }
 
@@ -318,8 +318,8 @@ class ZoyaForegroundService : Service() {
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val serviceChannel = NotificationChannel(
-                "ZOYA_CHANNEL",
-                "Zoya Assistant Service",
+                "TOKEN_CHANNEL",
+                "Token Assistant Service",
                 NotificationManager.IMPORTANCE_LOW
             )
             val manager = getSystemService(NotificationManager::class.java)
@@ -328,8 +328,8 @@ class ZoyaForegroundService : Service() {
     }
 
     private fun createNotification(): Notification {
-        return NotificationCompat.Builder(this, "ZOYA_CHANNEL")
-            .setContentTitle("Zoya is listening...")
+        return NotificationCompat.Builder(this, "TOKEN_CHANNEL")
+            .setContentTitle("Token is listening...")
             .setContentText("Background assistant active.")
             .setSmallIcon(R.mipmap.ic_launcher_round)
             .setPriority(NotificationCompat.PRIORITY_LOW)

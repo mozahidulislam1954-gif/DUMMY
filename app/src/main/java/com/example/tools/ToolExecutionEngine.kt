@@ -61,14 +61,14 @@ class ToolExecutionEngine(private val context: Context) {
                     openNotificationPanel()
                 }
                 "openQuickSettings" -> {
-                    val service = com.example.accessibility.ZoyaAccessibilityService.instance
+                    val service = com.example.accessibility.TokenAccessibilityService.instance
                     if (service != null && service.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS)) {
                         "Opened quick settings panel."
                     } else "Failed to open."
                 }
                 "clickTextOnScreen" -> {
                     val text = args["text"]?.jsonPrimitive?.content ?: return@withContext "Error: Missing text"
-                    val success = com.example.accessibility.ZoyaAccessibilityService.clickTextOnScreen(text)
+                    val success = com.example.accessibility.TokenAccessibilityService.clickTextOnScreen(text)
                     if (success) "Clicked on '$text'." else "Failed to click on '$text'."
                 }
                 "getSimCardInfo" -> {
@@ -199,11 +199,11 @@ class ToolExecutionEngine(private val context: Context) {
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         
         try {
-            com.example.accessibility.ZoyaAccessibilityService.shouldAutoClick = true
+            com.example.accessibility.TokenAccessibilityService.shouldAutoClick = true
             context.startActivity(intent)
             return "I am automatically sending the WhatsApp message to $nameOrNumber."
         } catch(e: Exception) {
-             com.example.accessibility.ZoyaAccessibilityService.shouldAutoClick = false
+             com.example.accessibility.TokenAccessibilityService.shouldAutoClick = false
              return "WhatsApp may not be installed."
         }
     }
@@ -319,13 +319,13 @@ class ToolExecutionEngine(private val context: Context) {
                 }
             }
         } catch (e: Exception) {
-            android.util.Log.e("ZoyaTools", "Error finding contact", e)
+            android.util.Log.e("TokenTools", "Error finding contact", e)
         }
         return emptyList()
     }
 
     private fun adjustSystemVolume(direction: String): String {
-        val ctx = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) context.createAttributionContext("zoya_audio") else context
+        val ctx = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) context.createAttributionContext("token_audio") else context
         val audioManager = ctx.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
         val streamType = android.media.AudioManager.STREAM_MUSIC
         try {
@@ -416,7 +416,7 @@ class ToolExecutionEngine(private val context: Context) {
 
     private fun setVolumePercent(percent: Int): String {
         try {
-            val ctx = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) context.createAttributionContext("zoya_audio") else context
+            val ctx = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) context.createAttributionContext("token_audio") else context
         val audioManager = ctx.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
             val streamType = android.media.AudioManager.STREAM_MUSIC
             val maxVol = audioManager.getStreamMaxVolume(streamType)
@@ -430,7 +430,7 @@ class ToolExecutionEngine(private val context: Context) {
 
     private fun openNotificationPanel(): String {
         try {
-            val service = com.example.accessibility.ZoyaAccessibilityService.instance
+            val service = com.example.accessibility.TokenAccessibilityService.instance
             if (service != null) {
                 val success = service.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)
                 if (success) {
@@ -439,7 +439,7 @@ class ToolExecutionEngine(private val context: Context) {
                     return "Accessibility service failed to open notification panel."
                 }
             } else {
-                return "Accessibility service not running. Enable Zoya Automation in Settings > Accessibility."
+                return "Accessibility service not running. Enable Token Automation in Settings > Accessibility."
             }
         } catch (e: Exception) {
             return "Error opening notification panel: \${e.message}"

@@ -5,7 +5,7 @@ import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 
-class ZoyaAccessibilityService : AccessibilityService() {
+class TokenAccessibilityService : AccessibilityService() {
 
     companion object {
         var shouldAutoClick = false
@@ -18,7 +18,7 @@ class ZoyaAccessibilityService : AccessibilityService() {
                 }
             }
         var targetAppName = "whatsapp"
-        var instance: ZoyaAccessibilityService? = null
+        var instance: TokenAccessibilityService? = null
 
         fun dispatchGestureClick(x: Float, y: Float): Boolean {
             val inst = instance ?: return false
@@ -57,7 +57,7 @@ class ZoyaAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
-        Log.d("ZoyaAccessibility", "Accessibility Service Connected")
+        Log.d("TokenAccessibility", "Accessibility Service Connected")
     }
 
     override fun onUnbind(intent: android.content.Intent?): Boolean {
@@ -75,7 +75,7 @@ class ZoyaAccessibilityService : AccessibilityService() {
             
             val clicked = searchAndClickSendButton(rootNode)
             if (clicked) {
-                Log.d("ZoyaAccessibility", "Successfully clicked send button!")
+                Log.d("TokenAccessibility", "Successfully clicked send button!")
                 shouldAutoClick = false
             }
         }
@@ -92,7 +92,7 @@ class ZoyaAccessibilityService : AccessibilityService() {
             if (sendButtons.isNotEmpty()) {
                 for (button in sendButtons) {
                     if (performClick(button)) {
-                        Log.d("ZoyaAccessibility", "Clicked send button by ID: $id")
+                        Log.d("TokenAccessibility", "Clicked send button by ID: $id")
                         return true
                     }
                 }
@@ -108,7 +108,7 @@ class ZoyaAccessibilityService : AccessibilityService() {
         
         if (desc == "send" || desc == "bheje" || desc == "bhejen" || desc == "envio") {
             if (performClick(node)) {
-                Log.d("ZoyaAccessibility", "Clicked send button by content description!")
+                Log.d("TokenAccessibility", "Clicked send button by content description!")
                 return true
             }
         }
@@ -153,6 +153,6 @@ class ZoyaAccessibilityService : AccessibilityService() {
     }
 
     override fun onInterrupt() {
-        Log.d("ZoyaAccessibility", "Accessibility Service Interrupted")
+        Log.d("TokenAccessibility", "Accessibility Service Interrupted")
     }
 }

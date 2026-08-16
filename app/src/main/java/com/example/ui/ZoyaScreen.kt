@@ -182,7 +182,7 @@ fun ZoyaScreen() {
 @Composable
 fun HomeScreen(onNavigateToChat: () -> Unit) {
     val context = LocalContext.current
-    val prefs = remember { context.getSharedPreferences("ZoyaPrefs", Context.MODE_PRIVATE) }
+    val prefs = remember { context.getSharedPreferences("TokenPrefs", Context.MODE_PRIVATE) }
     var apiKey by remember { mutableStateOf(prefs.getString("api_key", "") ?: "") }
     var showApiKeyDialog by remember { mutableStateOf(apiKey.isEmpty()) }
     var zoyaState by remember { mutableStateOf(ZoyaForegroundService.currentState) }
@@ -210,7 +210,7 @@ fun HomeScreen(onNavigateToChat: () -> Unit) {
     androidx.compose.material3.Scaffold(
         topBar = {
             androidx.compose.material3.TopAppBar(
-                title = { Text("Z.O.Y.A.", color = Color(0xFF4A6572), fontWeight = FontWeight.Bold, fontSize = 24.sp, letterSpacing = 2.sp) },
+                title = { Text("T.O.K.E.N.", color = Color(0xFF4A6572), fontWeight = FontWeight.Bold, fontSize = 24.sp, letterSpacing = 2.sp) },
                 colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.Transparent
                 ),
@@ -288,7 +288,7 @@ fun HomeScreen(onNavigateToChat: () -> Unit) {
                         )
                     } else {
                         NeumorphicButton(
-                            text = "Initialize Z.O.Y.A.",
+                            text = "Initialize T.O.K.E.N.",
                             onClick = {
                                 val hasMic = ContextCompat.checkSelfPermission(context, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED
                                 val hasContacts = ContextCompat.checkSelfPermission(context, android.Manifest.permission.READ_CONTACTS) == android.content.pm.PackageManager.PERMISSION_GRANTED
@@ -376,7 +376,7 @@ fun HomeScreen(onNavigateToChat: () -> Unit) {
             title = { Text("Gemini API Key") },
             text = {
                 Column {
-                    Text("Enter your Gemini API key to use Z.O.Y.A.")
+                    Text("Enter your Gemini API key to use T.O.K.E.N.")
                     Spacer(modifier = Modifier.height(8.dp))
                     TextField(
                         value = tempKey,

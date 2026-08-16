@@ -245,7 +245,7 @@ class LiveSessionManager(
     fun startSession() {
         if (webSocket != null) return
         
-        val prefs = context.getSharedPreferences("ZoyaPrefs", android.content.Context.MODE_PRIVATE)
+        val prefs = context.getSharedPreferences("TokenPrefs", android.content.Context.MODE_PRIVATE)
         val apiKey = prefs.getString("api_key", "") ?: ""
         if (apiKey.isEmpty()) {
             addMessage("Error: API Key is missing. Please set it in Settings.")
@@ -253,18 +253,18 @@ class LiveSessionManager(
             return
         }
         if (apiKey.isEmpty() || apiKey == "YOUR_API_KEY") {
-            Log.e("ZoyaDiagnostic", "No API Key found")
+            Log.e("TokenDiagnostic", "No API Key found")
             addMessage("Error: Gemini API Key is missing. Please add it to the Secrets tab.")
             return
         }
         
-        Log.i("ZoyaDiagnostic", "Connecting to Gemini Live API...")
+        Log.i("TokenDiagnostic", "Connecting to Gemini Live API...")
         val url = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent?key=$apiKey"
         val request = Request.Builder().url(url).build()
 
         webSocket = client.newWebSocket(request, object : WebSocketListener() {
             override fun onOpen(webSocket: WebSocket, response: Response) {
-                Log.i("ZoyaDiagnostic", "WebSocket connection OPENED successfully.")
+                Log.i("TokenDiagnostic", "WebSocket connection OPENED successfully.")
                 addMessage("WebSocket Opened")
                 isSetupComplete = false
                 sendSetupMessage(webSocket)
@@ -272,26 +272,26 @@ class LiveSessionManager(
             }
 
             override fun onMessage(webSocket: WebSocket, text: String) {
-                Log.d("ZoyaDiagnostic", "WebSocket Text Msg Received (length: ${text.length})")
+                Log.d("TokenDiagnostic", "WebSocket Text Msg Received (length: ${text.length})")
                 handleServerMessage(text)
             }
 
             override fun onMessage(webSocket: WebSocket, bytes: okio.ByteString) {
                 val text = bytes.utf8()
-                Log.d("ZoyaDiagnostic", "WebSocket Binary Msg Received (utf8 length: ${text.length})")
+                Log.d("TokenDiagnostic", "WebSocket Binary Msg Received (utf8 length: ${text.length})")
                 handleServerMessage(text)
             }
 
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
                 val errorBody = response?.body?.string() ?: "No body"
-                Log.e("ZoyaDiagnostic", "WebSocket ERROR: ${t.message}, Response: $errorBody", t)
+                Log.e("TokenDiagnostic", "WebSocket ERROR: ${t.message}, Response: $errorBody", t)
                 addMessage("WebSocket Error: ${t.message}. Details: $errorBody")
                 _zoyaState.value = ZoyaState.IDLE
                 this@LiveSessionManager.webSocket = null
             }
 
             override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
-                Log.i("ZoyaDiagnostic", "WebSocket CLOSED. Code: $code, Reason: $reason")
+                Log.i("TokenDiagnostic", "WebSocket CLOSED. Code: $code, Reason: $reason")
                 addMessage("WebSocket Closed: $reason")
                 _zoyaState.value = ZoyaState.IDLE
                 this@LiveSessionManager.webSocket = null
@@ -307,7 +307,7 @@ class LiveSessionManager(
                         put("role", "user")
                         putJsonArray("parts") {
                             add(buildJsonObject {
-                                put("text", "Hi Zoya! Introduce yourself briefly.")
+                                put("text", "Hi Token! Introduce yourself briefly.")
                             })
                         }
                     })
@@ -353,7 +353,7 @@ class LiveSessionManager(
             return
         }
         
-        Log.v("ZoyaDiagnostic", "Sending audio chunk size=${length} to Gemini")
+        Log.v("TokenDiagnostic", "Sending audio chunk size=${length} to Gemini")
         // Convert ShortArray to ByteArray (Little Endian)
         val byteArray = ByteArray(length * 2)
         for (i in 0 until length) {
@@ -394,7 +394,7 @@ class LiveSessionManager(
                 putJsonObject("systemInstruction") {
                     putJsonArray("parts") {
                         add(buildJsonObject {
-                            put("text", "You are Zoya, a fast, helpful AI assistant on the user's Android phone. \nCRITICAL RULE: DO NOT output any internal thinking, planning, or narration. NEVER say what you are going to do before doing it. JUST CALL THE TOOL IN SILENCE. Keep your verbal responses EXTREMELY short, brief, and NEVER repeat yourself. Do not use filler words.\n\nCRITICAL: DO NOT INVENT NUMBERS. NEVER DIAL 121. If the user asks to call someone by name (e.g. 'Shivank' or 'Rahul'), you MUST pass their EXACT NAME into the contactName parameter of the tool. The tool will find the number automatically! If you don't know the name, ask the user. DO NOT GUESS NUMBERS.\n\nCALLING INSTRUCTIONS:\nWhen asked to call, DO NOT explain your plan. 1. use getSimCardInfo. 2. use searchAndCallContact with useDialer=true FIRST. This opens the dialer, entirely overwrites/clears any old number, and types the new number so the user can verify it safely. 3. Verbally say ONLY ONCE: 'Maine number enter kar diya hai. [Ask for SIM if 2 SIMs present: Kaunse SIM me balance hai, 1 ya 2? Agar confirm hai to call laga du?]' 4. AFTER user confirms, use searchAndCallContact with useDialer=false and simSlot to instantly start the call.\n\nUI ACTIONS:\nTo do real human-like clicks that show onscreen, use clickTextOnScreen, openNotificationPanel, or openQuickSettings.\nIf asked to turn on torch, use toggleTorch. If asked to change brightness, use setBrightness. If asked to set volume, use setVolumePercent. If asked for camera or other apps, use openApp.")
+                            put("text", "You are Token, a fast, helpful AI assistant on the user's Android phone. \nCRITICAL RULE: DO NOT output any internal thinking, planning, or narration. NEVER say what you are going to do before doing it. JUST CALL THE TOOL IN SILENCE. Keep your verbal responses EXTREMELY short, brief, and NEVER repeat yourself. Do not use filler words.\n\nCRITICAL: DO NOT INVENT NUMBERS. NEVER DIAL 121. If the user asks to call someone by name (e.g. 'Shivank' or 'Rahul'), you MUST pass their EXACT NAME into the contactName parameter of the tool. The tool will find the number automatically! If you don't know the name, ask the user. DO NOT GUESS NUMBERS.\n\nCALLING INSTRUCTIONS:\nWhen asked to call, DO NOT explain your plan. 1. use getSimCardInfo. 2. use searchAndCallContact with useDialer=true FIRST. This opens the dialer, entirely overwrites/clears any old number, and types the new number so the user can verify it safely. 3. Verbally say ONLY ONCE: 'Maine number enter kar diya hai. [Ask for SIM if 2 SIMs present: Kaunse SIM me balance hai, 1 ya 2? Agar confirm hai to call laga du?]' 4. AFTER user confirms, use searchAndCallContact with useDialer=false and simSlot to instantly start the call.\n\nUI ACTIONS:\nTo do real human-like clicks that show onscreen, use clickTextOnScreen, openNotificationPanel, or openQuickSettings.\nIf asked to turn on torch, use toggleTorch. If asked to change brightness, use setBrightness. If asked to set volume, use setVolumePercent. If asked for camera or other apps, use openApp.")
                         })
                     }
                 }
@@ -443,7 +443,7 @@ class LiveSessionManager(
                     if (part.containsKey("text")) {
                         val textContent = part["text"]?.jsonPrimitive?.content
                         if (!textContent.isNullOrBlank()) {
-                            addMessage("Zoya: $textContent")
+                            addMessage("Token: $textContent")
                         }
                     }
                 }
