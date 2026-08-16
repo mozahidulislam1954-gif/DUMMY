@@ -42,6 +42,9 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.unit.Dp
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.example.ZoyaForegroundService
@@ -137,10 +140,19 @@ fun NeumorphicButton(
     text: String,
     textColor: Color = Color(0xFF4A6572)
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(targetValue = if (isPressed) 0.95f else 1f, animationSpec = tween(150))
+
     Box(
         modifier = modifier
+            .scale(scale)
             .neumorphic(cornerRadiusDp = 24.dp)
-            .clickable(onClick = onClick)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null, // Remove default ripple for neumorphism
+                onClick = onClick
+            )
             .padding(horizontal = 24.dp, vertical = 14.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -258,9 +270,9 @@ fun HomeScreen(onNavigateToChat: () -> Unit) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
+                    .padding(16.dp)
+                    .neumorphic(cornerRadiusDp = 32.dp)
                     .padding(24.dp)
-                    .neumorphic(cornerRadiusDp = 48.dp)
-                    .padding(40.dp)
             ) {
                 Spacer(modifier = Modifier.height(20.dp))
                 
@@ -454,7 +466,7 @@ fun ZoyaOrb(state: ZoyaState) {
     }
 
     Box(
-        modifier = Modifier.size(280.dp),
+        modifier = Modifier.size(220.dp),
         contentAlignment = Alignment.Center
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
